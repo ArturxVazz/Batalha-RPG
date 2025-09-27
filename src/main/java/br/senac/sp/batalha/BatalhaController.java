@@ -10,28 +10,37 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class BatalhaController {
 
     // declarar um atributo jogador
+    Jogador jogador;
     // declarar um atributo inimigo
-    
+    Jogador inimigo;
     @GetMapping
     public String index() {
         // apagar a instancia do jogador
+        jogador = null;
         // apagar a instancia do inimigo
+        inimigo = null;
         return "index";
     }
 
     @PostMapping("jogador")
     public String criarJogador(String nome, int vida, int ataque, int defesa, Model model) {
         // instanciar o jogador com os parâmetros do método
+        jogador = new Jogador(nome, vida, ataque, defesa);
         return "redirect:batalha";
     }
 
     @GetMapping("batalha")
     public String batalha(Model model) {
         // se jogador for nulo, redireciona para /
-        // se inimigo for nulo, cria utilizar método de jogador aleatório
-
-        // model.addAttribute("jogador", jogador);
-        // model.addAttribute("inimigo", inimigo);
+        if (jogador == null) {
+            return "redirect:/";
+        }
+        if (inimigo == null) {
+            // se inimigo for nulo, cria utilizar método de jogador aleatório
+            inimigo = randomJogador();
+        }
+        model.addAttribute("jogador", jogador);
+        model.addAttribute("inimigo", inimigo);
 
         return "batalha";
     }
@@ -46,18 +55,22 @@ public class BatalhaController {
     public String batalha(RedirectAttributes redirect){
         String msg = "";
         // jogador ataca o inimigo
+        msg += jogador.atacar(inimigo);
+
         // inimigo ataca o jogador
+        msg += inimigo.atacar(jogador);
+
         // variável msg recebe o returno dos dois métodos
         redirect.addFlashAttribute("msg", msg);
         return "redirect:batalha";
     }
 
-    // private Jogador randomJogador() {
-    //     String[] nomes = {"Abysscaller", "Soulbinder", "Voxanomaly", "Galefiend", "Gigglegore"}; 
-    //     int vida = (int) (Math.random() * 50) + 1;
-    //     int ataque = (int) (Math.random() * 20) + 1;
-    //     int defesa = (int) (Math.random() * 10) + 1;
-    //     int i = (int) (Math.random() * nomes.length);
-    //     return new Jogador(nomes[i], vida, ataque, defesa);
-    // }
+    private Jogador randomJogador() {
+        String[] nomes = {"Abysscaller", "Soulbinder", "Voxanomaly", "Galefiend", "Gigglegore"};
+        int vida = (int) (Math.random() * 50) + 1;
+        int ataque = (int) (Math.random() * 20) + 1;
+        int defesa = (int) (Math.random() * 10) + 1;
+        int i = (int) (Math.random() * nomes.length);
+        return new Jogador(nomes[i], vida, ataque, defesa);
+    }
 }
